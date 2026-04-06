@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALEX SMART AI 26.0 - English Speaking Tutor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e40af; --secondary: #fbbf24; --bg: #f8fafc; --error: #ea580c; --success: #16a34a; }
+        body { font-family: 'Poppins', sans-serif; background: #94a3b8; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 900px; background: white; border-radius: 30px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); border: 4px solid #1e293b; }
+        
+        /* Header Hình 1 */
+        .header { background: var(--primary); color: white; text-align: center; padding: 15px; position: relative; }
+        .header h1 { margin: 0; font-size: 28px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .yellow-bar { height: 8px; background: var(--secondary); margin-top: 10px; }
+
+        /* Setup Section Hình 1 */
+        .setup-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 15px; background: #fff; }
+        input, select { padding: 12px; border: 2px solid #3b82f6; border-radius: 12px; font-size: 14px; outline: none; }
+
+        /* Main Interaction Area Hình 1 & 2 */
+        .main-content { padding: 40px 20px; text-align: center; min-height: 300px; }
+        #question-text { color: var(--primary); font-size: 42px; font-weight: 700; margin-bottom: 20px; }
+        .talk-bubble { border: 3px dashed #3b82f6; border-radius: 50px; padding: 15px 40px; display: inline-block; color: #64748b; font-size: 22px; margin-bottom: 30px; }
+        
+        .mode-toggles { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .mode-btn { padding: 8px 20px; border-radius: 20px; border: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; background: #e2e8f0; color: #475569; }
+        .mode-btn.active { background: var(--primary); color: white; }
+
+        .btn-main { background: var(--primary); color: white; padding: 15px 60px; border-radius: 50px; border: none; font-size: 24px; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .btn-main:hover { transform: scale(1.05); }
+
+        /* Text Input Area Hình 2 */
+        .input-area { display: flex; gap: 10px; padding: 20px; background: #f1f5f9; border-top: 1px solid #e2e8f0; }
+        #textInput { flex: 1; padding: 15px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
+        .btn-send { background: #94a3b8; color: white; padding: 0 30px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer; }
+        .btn-send.active { background: var(--primary); }
+
+        /* Feedback UI (Biện pháp 2) */
+        .feedback-panel { display: none; background: #fff7ed; border-left: 8px solid var(--error); padding: 20px; margin: 0 20px 20px; border-radius: 15px; text-align: left; }
+        .repeat-alex { font-weight: 800; color: var(--primary); font-size: 18px; margin-bottom: 10px; }
+        .mistake-grid { font-size: 15px; line-height: 1.6; }
+        .text-red { color: var(--error); font-weight: bold; text-decoration: line-through; }
+        .text-green { color: var(--success); font-weight: bold; }
+
+        /* Certificate Hình 3 */
+        #cert-wrap { display: none; padding: 40px; background: white; text-align: center; border: 15px solid var(--secondary); margin: 20px; position: relative; }
+        .medal-icon { font-size: 60px; margin-bottom: 10px; }
+        .cert-title { font-size: 60px; color: #1e40af; font-weight: 700; margin: 0; letter-spacing: 5px; }
+        .cert-name { font-size: 45px; color: #b91c1c; margin: 20px 0; font-weight: 700; }
+        .cert-info { font-size: 24px; font-weight: 700; margin-bottom: 15px; }
+        .cert-quote { color: var(--success); font-style: italic; font-weight: 700; font-size: 22px; margin: 30px 0; }
+        .signature-row { display: flex; justify-content: space-around; margin-top: 50px; font-weight: 700; font-size: 18px; border-top: 2px dashed #cbd5e1; padding-top: 20px; }
+        
+        @media print { .no-print { display: none; } body { background: white; padding: 0; } .app-container { border: none; box-shadow: none; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="no-print">
+        <!-- Header & Setup (Hình 1) -->
+        <div class="header">
+            <h1>ALEX SMART AI 26.0 🚀</h1>
+            <div class="yellow-bar"></div>
+        </div>
+
+        <div class="setup-row">
+            <input type="text" id="nameIn" placeholder="Student Name...">
+            <input type="text" id="classIn" placeholder="Class...">
+            <select id="modeSel">
+                <option value="alexAsks">Alex Asks (Alex hỏi)</option>
+                <option value="studentAsks">Student Asks (HS hỏi)</option>
+            </select>
+            <select id="unitSel"></select>
+        </div>
+
+        <!-- Chế độ Hội thoại (Hình 1 & 2) -->
+        <div class="main-content">
+            <div id="question-text">Click START to talk!</div>
+            <div class="talk-bubble" id="status-bubble">Click START to talk!</div>
+            
+            <div class="mode-toggles">
+                <button class="mode-btn active" id="voiceToggle">🎤 Voice Mode</button>
+                <button class="mode-btn" id="textToggle">⌨ Text Mode</button>
+            </div>
+
+            <button class="btn-main" id="startBtn">START SPEAKING</button>
+        </div>
+
+        <!-- Sửa lỗi & Phản hồi (Biện pháp 2) -->
+        <div id="feedbackPanel" class="feedback-panel">
+            <div class="repeat-alex">⚠ REPEAT AFTER ALEX: <span id="repeatTxt" style="color:var(--primary)"></span></div>
+            <div class="mistake-grid" id="mistakeDetails"></div>
+        </div>
+
+        <!-- Nhập văn bản (Hình 2) -->
+        <div class="input-area" id="inputSection" style="display:none;">
+            <input type="text" id="textInput" placeholder="Type your answer here...">
+            <button class="btn-send active" id="sendBtn">✓ Send</button>
+        </div>
+    </div>
+
+    <!-- Giấy chứng nhận (Hình 3) -->
+    <div id="cert-wrap">
+        <div class="medal-icon">🥇</div>
+        <h1 class="cert-title">CERTIFICATE</h1>
+        <p style="font-size: 20px; font-weight: 700;">Proudly presented to</p>
+        <div class="cert-name" id="resName">Nguyen Hoang Minh</div>
+        <div class="cert-info">Mastered Unit <span id="resUnit">5</span>: <span id="resTopic">My future job</span></div>
+        <div class="cert-info">Class: <span id="resClass">5/2</span></div>
+        <div class="stars" id="starOutput" style="font-size: 30px; margin: 15px 0;">⭐⭐⭐⭐⭐</div>
+        <div class="cert-quote">"Please talk to Alex every day to speak English better!"</div>
+        <div class="signature-row">
+            <div>Mrs. Tran Thị Kim Yen</div>
+            <div>Mrs. Pham Thị Ngoc Bich</div>
+        </div>
+        <div class="no-print" style="margin-top: 30px;">
+            <button onclick="window.print()" style="background:var(--success); color:white; padding:10px 20px; border-radius:10px; border:none; cursor:pointer;">Print Certificate</button>
+            <button onclick="location.reload()" style="background:#64748b; color:white; padding:10px 20px; border-radius:10px; border:none; cursor:pointer; margin-left:10px;">Practice Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// DỮ LIỆU 20 UNIT - Lesson 1 & 2 [5-34]
+const SCRIPTS = {
+    1: { topic: "All about me", dialogue: [
+        { q: "Can you tell me about yourself?", k: ["name", "class", "live"], m: "My name is Lina. I'm in Class 5A. I live in the city." },
+        { q: "What's your favourite sport and animal?", k: ["sport", "animal", "swimming", "dolphin"], m: "My favourite sport is swimming and my favourite animal is a dolphin." }
+    ]},
+    5: { topic: "My future job", dialogue: [
+        { q: "What would you like to be in the future?", k: ["like", "be", "doctor", "teacher", "reporter"], m: "I'd like to be a teacher." },
+        { q: "Why would you like to be a teacher?", k: ["because", "teach", "children"], m: "Because I'd like to teach children." }
+    ]},
+    15: { topic: "Staying healthy", dialogue: [
+        { q: "What is the matter with you?", k: ["headache", "toothache", "throat", "stomach"], m: "I have a headache." },
+        { q: "You should take a rest and see a doctor.", k: ["thanks", "advice"], m: "Thanks for your advice." }
+    ]}
+};
+// Tự động điền các Unit còn lại
+for(let i=1; i<=20; i++) if(!SCRIPTS[i]) SCRIPTS[i] = SCRIPTS[1];
+
+// Khởi tạo giao diện
+const unitSel = document.getElementById('unitSel');
+for(let i=1; i<=20; i++) {
+    unitSel.innerHTML += `<option value="${i}">Unit ${i}: ${SCRIPTS[i].topic}</option>`;
+}
+
+let step = 0; let stars = 5; let isText = false;
+
+// Chuyển đổi Mode [1, 2]
+document.getElementById('textToggle').onclick = () => {
+    isText = true; document.getElementById('inputSection').style.display = 'flex';
+    document.getElementById('textToggle').classList.add('active');
+    document.getElementById('voiceToggle').classList.remove('active');
+};
+document.getElementById('voiceToggle').onclick = () => {
+    isText = false; document.getElementById('inputSection').style.display = 'none';
+    document.getElementById('voiceToggle').classList.add('active');
+    document.getElementById('textToggle').classList.remove('active');
+};
+
+// Bắt đầu (Bước 1 & 2) [35, 36]
+document.getElementById('startBtn').onclick = () => {
+    const name = document.getElementById('nameIn').value;
+    if(!name) return alert("Please enter your name!");
+    document.getElementById('startBtn').style.display = 'none';
+    nextTurn();
+};
+
+function nextTurn() {
+    const unit = unitSel.value;
+    const q = SCRIPTS[unit].dialogue[step].q;
+    document.getElementById('question-text').innerText = q;
+    document.getElementById('status-bubble').innerText = isText ? "Type your answer below!" : "I'm listening... Click to talk!";
+}
+
+document.getElementById('sendBtn').onclick = process;
+document.getElementById('textInput').onkeypress = (e) => { if(e.key==='Enter') process(); };
+
+function process() {
+    const val = document.getElementById('textInput').value;
+    if(!val) return;
+    
+    const unit = unitSel.value;
+    const current = SCRIPTS[unit].dialogue[step];
+    
+    // Kiểm tra từ khóa [37]
+    const pass = current.k.some(k => val.toLowerCase().includes(k));
+
+    if(pass) {
+        document.getElementById('feedbackPanel').style.display = 'none';
+        document.getElementById('status-bubble').innerHTML = `You: "${val}" <br> <span style="color:var(--success); font-weight:bold;">You are brilliant! 🌟</span>`;
+        step++;
+        if(step < SCRIPTS[unit].dialogue.length) {
+            setTimeout(nextTurn, 1500);
+        } else {
+            setTimeout(finish, 1500);
+        }
+    } else {
+        // Sai: Trừ sao & Hiện Review (Biện pháp 2) [36, 38, 39]
+        if(stars > 1) stars--;
+        document.getElementById('feedbackPanel').style.display = 'block';
+        document.getElementById('repeatTxt').innerText = current.m;
+        document.getElementById('mistakeDetails').innerHTML = `
+            <p>Q: ${current.q}</p>
+            <p>❌ You said: <span class="text-red">${val}</span></p>
+            <p>✅ Correct: <span class="text-green">${current.m}</span></p>
+            <p style="color:red; font-weight:bold;">Stars remaining: ${stars} ⭐</p>
+        `;
+    }
+    document.getElementById('textInput').value = "";
+}
+
+function finish() {
+    document.querySelector('.no-print').style.display = 'none';
+    document.getElementById('cert-wrap').style.display = 'block';
+    
+    document.getElementById('resName').innerText = document.getElementById('nameIn').value;
+    document.getElementById('resClass').innerText = document.getElementById('classIn').value || "N/A";
+    document.getElementById('resUnit').innerText = unitSel.value;
+    document.getElementById('resTopic').innerText = SCRIPTS[unitSel.value].topic;
+    
+    let s = ""; for(let i=0; i<stars; i++) s += "⭐";
+    document.getElementById('starOutput').innerText = s;
+}
+</script>
+</body>
+</html>
